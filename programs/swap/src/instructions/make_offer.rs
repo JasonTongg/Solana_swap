@@ -20,9 +20,8 @@ pub struct MakeOffer<'info> {
         associated_token::mint = token_mint_a,
         associated_token::authority = maker,
         associated_token::token_program = token_program,
-
     )]
-    pub maker_token_account_a: InterfaceAccount<'info, TokenAccount>,
+    pub maker_token_account_a: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init,
@@ -40,7 +39,7 @@ pub struct MakeOffer<'info> {
         associated_token::authority = offer,
         associated_token::token_program = token_program,
     )]
-    pub vault: InterfaceAccount<'info, TokenAccount>,
+    pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     pub system_program: Program<'info, System>,
     pub token_program: Interface<'info, TokenInterface>,
@@ -59,5 +58,13 @@ pub fn send_offered_tokens_to_vault(ctx: &Context<MakeOffer>, token_a_offered_am
 }
 
 pub fn save_offer(ctx: Context<MakeOffer>, id: u64, token_b_wanted_amount: u64) -> Result<()> {
+    ctx.accounts.offer.set_inner(Offer {
+        id,
+        maker: ctx.accounts.maker.key(),
+        token_mint_a: ctx.accounts.token_mint_a.key(),
+        token_mint_b: ctx.accounts.token_mint_b.key(),
+        token_b_wanted_amount,
+        bump: ctx.bumps.offer
+    });
     Ok(())
 } 

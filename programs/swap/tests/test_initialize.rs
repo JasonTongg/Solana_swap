@@ -1,7 +1,8 @@
 
 use {
-    anchor_lang::{solana_program::instruction::Instruction, InstructionData, ToAccountMetas},
+    anchor_lang::solana_program::instruction::Instruction,
     litesvm::LiteSVM,
+    sha2::{Digest, Sha256},
     solana_message::{Message, VersionedMessage},
     solana_signer::Signer,
     solana_keypair::Keypair,
@@ -16,11 +17,15 @@ fn test_initialize() {
     let bytes = include_bytes!("../../../target/deploy/swap.so");
     svm.add_program(program_id, bytes).unwrap();
     svm.airdrop(&payer.pubkey(), 1_000_000_000).unwrap();
-    
+
+    // Anchor 1.0 discriminator = sha256("global:<instruction_name>")[..8]
+    let mut disc = [0u8; 8];
+    disc.copy_from_slice(&Sha256::digest(b"global:initialize")[..8]);
+
     let instruction = Instruction::new_with_bytes(
         program_id,
-        &swap::instruction::Initialize {}.data(),
-        swap::accounts::Initialize {}.to_account_metas(None),
+        &disc,
+        vec![], // Initialize has no accounts
     );
 
     let blockhash = svm.latest_blockhash();
