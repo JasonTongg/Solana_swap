@@ -1,24 +1,17 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{
-    transfer_checked, Mint, TokenAccount, TokenInterface, TransferChecked,
+    transfer_checked,TransferChecked,Mint, TokenAccount,TokenInterface
 };
 
-pub fn transfer_tokens<'info>(
-    from: &InterfaceAccount<'info, TokenAccount>,
-    to: &InterfaceAccount<'info, TokenAccount>,
-    amount: &u64,
-    mint: &InterfaceAccount<'info, Mint>,
-    authority: &Signer<'info>,
-    token_program: &Interface<'info, TokenInterface>,
-) -> Result<()> {
-    let transfer_accounts = TransferChecked {
+pub fn transfer_token<'info>(program: &Interface<'info, TokenInterface>, from: &InterfaceAccount<'info, TokenAccount>, mint: &InterfaceAccount<'info, Mint>, to: &InterfaceAccount<'info, TokenAccount>, authority: &Signer<'info>, amount: &u64) -> Result<()> {
+    let transfer = TransferChecked{
         from: from.to_account_info(),
         mint: mint.to_account_info(),
         to: to.to_account_info(),
-        authority: authority.to_account_info(),
+        authority: authority.to_account_info()
     };
+    let cpi_context = CpiContext::new(program.key(),transfer);
 
-    let cpi_context = CpiContext::new(*token_program.key, transfer_accounts);
-
-    transfer_checked(cpi_context, *amount, mint.decimals)
+    transfer_checked(cpi_context, *amount, mint.decimals)?;
+    Ok(())
 }

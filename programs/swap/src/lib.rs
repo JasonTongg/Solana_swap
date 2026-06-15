@@ -16,8 +16,7 @@ pub mod swap {
     use super::*;
 
     pub fn make_offer(ctx: Context<MakeOffer>, id:u64, token_a_offered_amount: u64, token_b_wanted_amount: u64) -> Result<()> {
-        send_offered_tokens_to_vault(&ctx, token_a_offered_amount)?;
-        save_offer(ctx, id, token_b_wanted_amount)
+        save_offer(ctx, id, token_b_wanted_amount, token_a_offered_amount)
     }
 
     pub fn take_offer(ctx: Context<TakeOffer>) -> Result<()> {
