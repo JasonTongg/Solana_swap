@@ -7,7 +7,7 @@ use anchor_spl::{
     },
 };
 
-use crate::{Offer, transfer_tokens};
+use crate::{Offer, transfer_token};
 
 #[derive(Accounts)]
 pub struct TakeOffer<'info> {
@@ -74,12 +74,12 @@ pub struct TakeOffer<'info> {
 }
 
 pub fn send_wanted_tokens_to_maker(ctx: &Context<TakeOffer>) -> Result<()> {
-    transfer_tokens(
+    transfer_token(
         &ctx.accounts.taker_token_account_b,
-        &ctx.accounts.maker_token_account_b,
-        &ctx.accounts.offer.token_b_wanted_amount,
         &ctx.accounts.token_mint_b,
+        &ctx.accounts.maker_token_account_b,
         &ctx.accounts.taker,
+        ctx.accounts.offer.token_b_wanted_amount,
         &ctx.accounts.token_program,
     )
 }

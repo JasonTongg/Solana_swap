@@ -1,10 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_spl::{
-    associated_token::AssociatedToken,
-    token_interface::{Mint, TokenAccount, TokenInterface},
+    associated_token::AssociatedToken, token_interface::{Mint, TokenAccount, TokenInterface}
 };
-use crate::Offer;
 use crate::ANCHOR_DISCRIMINATOR;
+use crate::Offer;
 use crate::transfer_token;
 
 pub fn save_offer(ctx: Context<MakeOffer>, id: u64, token_b_wanted_amount: u64, token_a_offered_amount: u64) -> Result<()> {
@@ -16,12 +15,12 @@ pub fn save_offer(ctx: Context<MakeOffer>, id: u64, token_b_wanted_amount: u64, 
     ctx.accounts.offer.bump = ctx.bumps.offer;
 
     transfer_token(
-        &ctx.accounts.token_program,
         &ctx.accounts.maker_token_account_a,
         &ctx.accounts.token_mint_a,
         &ctx.accounts.vault,
-         &ctx.accounts.caller,
-        &token_a_offered_amount
+        &ctx.accounts.caller,
+        token_a_offered_amount,
+        &ctx.accounts.token_program
     )
 }
 
@@ -41,16 +40,16 @@ pub struct MakeOffer<'info> {
         mut,
         associated_token::mint = token_mint_a,
         associated_token::authority = caller,
-        associated_token::token_program = token_program,
+        associated_token::token_program = token_program
     )]
-    pub maker_token_account_a: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub maker_token_account_a: InterfaceAccount<'info, TokenAccount>,
 
     #[account(
         init,
         payer = caller,
+        space = ANCHOR_DISCRIMINATOR + Offer::INIT_SPACE,
         seeds = [b"offer", caller.key().as_ref(), id.to_le_bytes().as_ref()],
-        bump,
-        space = ANCHOR_DISCRIMINATOR + Offer::INIT_SPACE
+        bump
     )]
     pub offer: Account<'info, Offer>,
 
@@ -61,7 +60,7 @@ pub struct MakeOffer<'info> {
         associated_token::authority = offer,
         associated_token::token_program = token_program
     )]
-    pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub vault: InterfaceAccount<'info, TokenAccount>,
 
     pub system_program: Program<'info, System>,
     pub token_program: Interface<'info, TokenInterface>,
