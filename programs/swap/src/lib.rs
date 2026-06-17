@@ -20,7 +20,6 @@ pub mod swap {
     }
 
     pub fn take_offer(ctx: Context<TakeOffer>) -> Result<()> {
-        send_wanted_tokens_to_maker(&ctx)?;
-        withdraw_and_close_vault(ctx)
+        withdraw_and_close(ctx)
     }
 }
